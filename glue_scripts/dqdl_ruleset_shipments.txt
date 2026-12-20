@@ -1,0 +1,11 @@
+Rules = [
+    RowCount > 0,
+    IsComplete "shipment_id",
+    Uniqueness "shipment_id" >= 1.0,
+    IsComplete "order_id",
+    IsComplete "carrier_id",
+    ColumnValues "weight_kg" > 0,
+    ColumnValues "shipping_fee_jpy" >= 0,
+    ColumnValues "service_level" in ["STANDARD", "EXPRESS"],
+    CustomSql "select count(*) from primary where delivered_at_jst < shipped_at_jst" = 0
+]

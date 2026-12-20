@@ -1,0 +1,26 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Generated data & local ETL outputs (reproducible via scripts)
+data_generator/output/
+local_etl/s3_output/
+
+# Secrets, AWS credentials & keys (NEVER commit)
+.env
+.aws/
+*.pem
+*.ppk
+*.key
+credentials
+*secret*
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
