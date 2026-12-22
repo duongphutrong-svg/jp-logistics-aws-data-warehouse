@@ -191,10 +191,16 @@ By converting raw CSV into **columnar Apache Parquet (Snappy)** and applying **H
 
 | Query Target | Format & Partitioning | Data Scanned (Athena) | Cost Optimization |
 | :--- | :--- | :--- | :--- |
-| `jp_logistics_bronze.bronze_shipments_csv` | Raw CSV (No Partition) | *`<Fill from Athena screenshot>`* | Baseline |
-| `jp_logistics_gold.fact_shipment_delivery` | Apache Parquet + Partition (`month=11`) | *`<Fill from Athena screenshot>`* | *`<e.g., ~80–90% reduction>`* |
+| `jp_logistics_bronze.bronze_shipments_csv` | Raw CSV (No Partition) | **56.51 KB** | Baseline |
+| `jp_logistics_gold.fact_shipment_delivery` | Apache Parquet + Partition (`month=11`) | **0.95 KB** | **-98.32% (~59.5x less scanned)** |
 
-*(Screenshots of Athena KPI outputs and Data Scanned comparisons can be placed in `docs/screenshots/`.)*
+> **Data Cleaning & Quality Proof:** Notice that querying Bronze CSV returns 4 uncleaned groups (`UNKNOWN_TIER`, `  standard` with whitespace/lowercase, and invalid rows), whereas querying Gold Parquet returns only 2 clean, standardized tiers (`EXPRESS: 42`, `STANDARD: 108`) after automated normalization and quarantine filtering.
+
+**Athena Benchmark — Bronze CSV (`56.51 KB` scanned):**
+![Athena Bronze CSV Scan](docs/screenshots/athena_finops_bronze_csv.png)
+
+**Athena Benchmark — Gold Parquet + Partition (`0.95 KB` scanned):**
+![Athena Gold Parquet Scan](docs/screenshots/athena_finops_gold_parquet.png)
 
 ---
 
@@ -215,6 +221,8 @@ jp-logistics-dw/
 ├── athena_queries/
 │   ├── create_external_tables.sql    # Athena DDL (External Tables + MSCK REPAIR TABLE)
 │   └── analytics_kpi.sql             # 6 Business/DQ KPIs + FinOps Benchmark queries
+├── docs/
+│   └── screenshots/                  # Real AWS Athena FinOps benchmark screenshots
 ├── GUIDE.md                          # Step-by-step AWS deployment guide
 ├── .gitignore
 └── README.md
