@@ -197,14 +197,44 @@ By converting raw CSV into **columnar Apache Parquet (Snappy)** and applying **H
 > **Data Cleaning & Quality Proof:** Notice that querying Bronze CSV returns 4 uncleaned groups (`UNKNOWN_TIER`, `  standard` with whitespace/lowercase, and invalid rows), whereas querying Gold Parquet returns only 2 clean, standardized tiers (`EXPRESS: 42`, `STANDARD: 108`) after automated normalization and quarantine filtering.
 
 **Athena Benchmark — Bronze CSV (`56.51 KB` scanned):**
-![Athena Bronze CSV Scan](docs/screenshots/athena_finops_bronze_csv.png)
+![Athena Bronze CSV Scan](docs/screenshots/09_finops_bronze_csv.png)
 
 **Athena Benchmark — Gold Parquet + Partition (`0.95 KB` scanned):**
-![Athena Gold Parquet Scan](docs/screenshots/athena_finops_gold_parquet.png)
+![Athena Gold Parquet Scan](docs/screenshots/10_finops_gold_parquet.png)
 
 ---
 
-## 7. Repository Structure
+## 7. Live AWS Execution & Analytical Results
+
+### Infrastructure & Network Security (S3 Hive Partitions & Glue VPC Connection)
+![S3 Medallion Partitions](docs/screenshots/01_s3_medallion_partitions.png)
+![AWS Glue JDBC Connection Succeeded](docs/screenshots/02_glue_connection_success.png)
+
+### Data Quality Quarantine & APPI PII Compliance
+![Athena Data Quality Quarantine Report](docs/screenshots/08_athena_kpi6_dq_quarantine.png)
+![Athena APPI PII Masking Audit](docs/screenshots/07_athena_kpi5_appi_pii.png)
+
+### Business KPIs on Amazon Athena (Gold Layer)
+<details>
+<summary><b>Click to expand KPI 1–4 Screenshots (SLA Rate, Warehouse Bottleneck, Revenue JPY, Low-Stock Alert)</b></summary>
+
+**KPI 1 — On-Time Delivery (SLA Rate) by Region & Carrier (`2.24 KB` scanned):**
+![KPI 1 SLA Rate](docs/screenshots/03_athena_kpi1_sla.png)
+
+**KPI 2 — Warehouse Fulfillment Bottleneck Analysis (`6.49 KB` scanned):**
+![KPI 2 Warehouse Bottleneck](docs/screenshots/04_athena_kpi2_bottleneck.png)
+
+**KPI 3 — Monthly Revenue & Shipping Cost Ratio in JPY (`3.37 KB` scanned):**
+![KPI 3 Revenue and Shipping Cost](docs/screenshots/05_athena_kpi3_revenue.png)
+
+**KPI 4 — Daily Low-Stock Risk Alerting (`3.25 KB` scanned):**
+![KPI 4 Low Stock Risk](docs/screenshots/06_athena_kpi4_inventory.png)
+
+</details>
+
+---
+
+## 8. Repository Structure
 
 ```text
 jp-logistics-dw/
@@ -222,19 +252,21 @@ jp-logistics-dw/
 │   ├── create_external_tables.sql    # Athena DDL (External Tables + MSCK REPAIR TABLE)
 │   └── analytics_kpi.sql             # 6 Business/DQ KPIs + FinOps Benchmark queries
 ├── docs/
-│   └── screenshots/                  # Real AWS Athena FinOps benchmark screenshots
+│   └── screenshots/                  # Live AWS S3, Glue & Athena execution screenshots
 ├── GUIDE.md                          # Step-by-step AWS deployment guide
+├── requirements.txt
+├── LICENSE
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## 8. Quick Start (Reproduce Locally & Deploy to AWS S3 + Athena)
+## 9. Quick Start (Reproduce Locally & Deploy to AWS S3 + Athena)
 
 ```bash
 # 1. Install dependencies
-pip install pandas pyarrow boto3
+pip install -r requirements.txt
 
 # 2. Generate synthetic multi-source data (RDS SQL, DynamoDB JSON, S3 CSVs)
 python data_generator/generate_data.py
@@ -252,7 +284,7 @@ aws s3 cp local_etl/s3_output/ s3://<YOUR-BUCKET-NAME>/ --recursive
 
 ---
 
-## 9. Future Enhancements
+## 10. Future Enhancements
 - **Orchestration:** Automate full DAG execution via **AWS Glue Workflow** (or **Amazon MWAA / Airflow**) once account Glue limits are lifted.
 - **BI Visualization:** Connect **Amazon QuickSight** to `jp_logistics_gold` for executive SLA & inventory dashboards.
 - **Infrastructure as Code (IaC):** Codify S3, IAM, VPC, RDS, DynamoDB, and Glue resources using **Terraform** or **AWS CDK**.
